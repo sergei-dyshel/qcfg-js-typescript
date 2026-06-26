@@ -79,6 +79,11 @@ export function filterObjectEntries<K extends string, V>(
   return objectFromEntries(objectEntries(obj).filter(([key, value]) => filter(key, value)));
 }
 
+/** Return a new object containing only entries whose value is not `undefined`. */
+export function filterDefinedValues<K extends string, V>(obj: Record<K, V | undefined>) {
+  return filterObjectEntries(obj, (_, v) => v !== undefined) as unknown as Record<K, V>;
+}
+
 /**
  * Return new object with keys mapped through provided function.
  */
