@@ -25,6 +25,19 @@ Import from `@sergei-dyshel/typescript/error`:
 - `assertThrows(fn, ErrorClass?)` — same for sync functions
 - `assert(condition, message, ...data)` — boolean assertion
 
+## Async vs sync throws
+
+`assertRejects(promise)` only catches **promise rejections** — i.e., an `async` function that throws _after_ its first `await`, or any function that returns a rejected promise. If the throw happens **synchronously inside the function body before any `await`**, it escapes the returned promise wrapper and bubbles up immediately. `assertRejects` will not catch it.
+
+Concretely: a function declared `async function fn() { /* sync throw */ }` returns a rejected promise on a normal throw. But a function `fn(): Promise<T>` that calls another function which throws synchronously _before_ returning a promise (e.g. `const proc = spawn(...)` where `spawn` itself asserts), the throw is fully synchronous — `fn(...)` never even returns.
+
+Rule of thumb when testing rejection:
+
+- The error originates in code that runs **before** the first `await` of the function under test (input validation, synchronous setup) → use `assertThrows(() => fn(...), Pattern)`.
+- The error originates **after** an `await` → use `assertRejects(fn(...), Pattern)`.
+
+When in doubt, write the test once with `assertRejects` and run it. If it fails with "expected to reject" or an uncaught exception, switch to `assertThrows(() => fn(...))`.
+
 ## Running a single test file
 
 ```bash
