@@ -114,6 +114,14 @@ export function fail(message: string, ...data: unknown[]): never {
   throw new AssertionError(message, ...data);
 }
 
+/**
+ * Throw `AssertionError` if condition is false.
+ *
+ * Use for **programming invariant violations** — conditions that should never fail in correct code
+ * (e.g. an internal state that's guaranteed by the surrounding logic). For **user-facing
+ * preconditions** (a command run in the wrong context, a missing selection, an argument the user
+ * can act on) use {@link check} instead so the failure is presented non-disruptively.
+ */
 export function assert(
   condition: boolean | undefined | null,
   message = "Assertion failed",
@@ -230,8 +238,11 @@ export function failNonCritical(message: string): never {
 }
 
 /**
- * Similar to {@link assert} but thorws non-critical exception that should be presented to user in
- * non-disruptive way.
+ * Throw a non-critical error (surfaced to the user as a warning) if condition is false.
+ *
+ * Use for **user-facing preconditions** — a wrong-context command, a missing selection, or any
+ * other condition the user can react to. Contrast with {@link assert}, which is for programming
+ * invariant violations and surfaces as an unexpected error.
  */
 export function check(condition: boolean, message: string): asserts condition {
   if (!condition) throw new NonCriticalError(message, { severity: "warn" });
