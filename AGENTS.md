@@ -82,6 +82,13 @@ Choose one of three styles based on the module's symbols. The goal is that **eve
 
 When adding a new module, decide which of the three applies and wire it up accordingly. If unsure, prefer style 3 (subpath export) — it's the most explicit and easiest to refactor later.
 
+## Error handling: `assert` vs `check`
+
+Both live in `@sergei-dyshel/typescript/error` and both are assertion-style guards (throw on failed condition, narrow types via `asserts`). Choose by **who the failure message is for**:
+
+- **`assert(condition, message)` / `assertNotNull(value, message)`** — for **programming invariants**: conditions that can only fail due to a bug. Surfaces as an unexpected internal error.
+- **`check(condition, message)` / `checkNotNull(value, message)`** — for **user-facing preconditions**: conditions the user can react to (nothing selected, wrong context for a command, no-op operation, name collision). Throws `NonCriticalError`, which the error-handling wrappers surface to the user as a short, non-intrusive notification and log as a warning — not as an error report.
+
 ## Code patterns
 
 - **`-ns` file suffix**: Files like `subprocess-ns.ts`, `code-browser-ns.ts` are namespace re-export wrappers (`export * as Subprocess from "./subprocess"`). Logic lives in the non-`-ns` file. **Every `-ns.ts` wrapper must be re-exported as a namespace from the package's `index.ts`** (e.g., `export { Subprocess } from "./subprocess-ns"`) — never expose it through a `package.json` subpath. **When a `-ns.ts` wrapper exists for a module, always import the namespace from it (e.g., `import { Subprocess } from "./subprocess-ns"`) rather than importing symbols directly from the underlying module.** Do not create new `-ns.ts` files automatically — always ask the user first if you think one is needed.
