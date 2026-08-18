@@ -4,12 +4,11 @@
 description = 'Run cyclic dependency checker on all files'
 run = '''
     #!/usr/bin/env bash
-    shopt -s globstar
     if [[ -f .no-dpdm ]]; then
         echo "dpdm disabled in this repo"
         exit 0
     fi
-    dpdm --exit-code circular:1 --skip-dynamic-imports tree --no-warning --transform --no-tree src/**/*.ts
+    dpdm --exit-code circular:1 --skip-dynamic-imports tree --no-warning --transform --no-tree $(find src -name '*.ts' -not \( -path "*/node_modules/*" -prune \))
 '''
 
 [dpdm-tree]
@@ -23,7 +22,7 @@ run = '''
 description = 'Run cyclic dependency checker on all files (force)'
 run = '''
     #!/usr/bin/env bash
-    dpdm --exit-code circular:1 --skip-dynamic-imports tree --no-warning --transform --no-tree src/**/*.ts
+    dpdm --exit-code circular:1 --skip-dynamic-imports tree --no-warning --transform --no-tree $(find src -name '*.ts' -not \( -path "*/node_modules/*" -prune \))
 '''
 
 # BUG: move test tasks to node package
@@ -53,8 +52,7 @@ wait_for = ["//packages/qcfg-js-node:build-prerequisites"]
 description = 'Force-run all tests even if no files were changed'
 run = '''
     #!/usr/bin/env bash
-    shopt -s globstar
-    qcfg-build test --force **/*.test.ts
+    qcfg-build test --force $(find . -name '*.test.ts' -not \( -path "*/node_modules/*" -prune \))
 '''
 
 [compile]
