@@ -62,6 +62,36 @@ void test(
 );
 ```
 
+## Git tests
+
+Every test that runs git **must** call `testConfigureGit()` (from the package's `../lib/testing`) at module level, next to `testConfigureLogging()`:
+
+```typescript
+import { testConfigureGit, testConfigureLogging } from "../lib/testing";
+
+testConfigureLogging();
+testConfigureGit();
+```
+
+Without it, git reads the developer's global (`~/.gitconfig`) and system-wide config, so test outcomes depend on the machine they run on. Real bugs this has hidden: a push relying on the user's `push.autoSetupRemote`, an assertion reading `core.abbrev` from the user's config rather than from anything the test set, and a repo created with `main` instead of `master` because a system config set `init.defaultBranch`.
+
+Two consequences of the isolation:
+
+- **Commit identity comes from environment variables** (`GIT_AUTHOR_*` / `GIT_COMMITTER_*`, set to `TEST_GIT_USER_NAME` / `TEST_GIT_USER_EMAIL`), because dropping the global config also drops the identity that normally lives there. Commits therefore work without any `user.name` config — but `git config --get user.name` does **not** see those variables. A test that reads the identity back as config must set it explicitly with `setUser()`.
+- **Nothing is ignored by default.** Assertions on `git status` see everything the user's global gitignore would normally hide, which is usually what you want to assert on.
+
+### Merge conflicts hang without a configured merge tool
+
+If a test can reach `git mergetool` (any conflict path), configure a merge tool for the repo up front. With no `merge.tool` set, git picks whatever it finds installed — on macOS `opendiff`, a GUI — and waits for it to be closed, so the test **hangs instead of failing**. Point it at a command that fails immediately so an unexpected conflict surfaces as a failing git command:
+
+```typescript
+await git.setConfig("merge.tool", TOOL);
+await git.setConfigCustom(`mergetool.${TOOL}.cmd`, "false"); // or a resolving command
+await git.setConfigCustom(`mergetool.${TOOL}.trustExitCode`, true);
+// otherwise a resolved conflict leaves <file>.orig behind as an untracked file
+await git.setConfig("mergetool.keepBackup", false);
+```
+
 ## Testing type-level constraints
 
 To verify that invalid code produces a compile error, use `@ts-expect-error`. The annotation itself acts as the assertion — TypeScript will error if the next line is actually valid:
