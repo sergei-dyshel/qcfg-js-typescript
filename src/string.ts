@@ -1,4 +1,4 @@
-import { default as dedent } from "ts-dedent";
+import { dedent } from "ts-dedent";
 import { memoizeWithExc } from "./memoize";
 export { camelCase, kebabCase, snakeCase } from "case-anything";
 
@@ -42,13 +42,24 @@ export function upperCaseFirstLetter(s: string) {
 }
 
 /**
+ * Compose template literal tag function with string transforms, applied left to right.
+ *
+ * Only the tag itself sees the substitutions, so every following stage is a plain string transform.
+ * Tag functions accepting a string (such as {@link dedent}) can be used as transforms too.
+ */
+export function composeTags<Args extends unknown[]>(
+  tag: (...args: Args) => string,
+  ...transforms: ((s: string) => string)[]
+): (...args: Args) => string {
+  return (...args) => transforms.reduce((result, transform) => transform(result), tag(...args));
+}
+
+/**
  * Like {@link dedent} but also replaces newlines with spaces.
  *
  * Useful for long text which will be reformatted anyway, e.g. by cmd-line parser.
  */
-export function dedentAndJoin(s: TemplateStringsArray | string, ...args: unknown[]) {
-  return dedent(s, ...args).replace(/\n/g, " ");
-}
+export const dedentAndJoin = composeTags(dedent, (s) => s.replaceAll("\n", " "));
 
 export class TemplateError extends Error {}
 
