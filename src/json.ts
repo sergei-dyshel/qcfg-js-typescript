@@ -1,6 +1,7 @@
 import * as ajv from "ajv";
 import jsonStableStringify from "json-stable-stringify";
 import * as jsoncParser from "jsonc-parser";
+import { checkNotNull } from "./error";
 import { isPlainObject } from "./object";
 import type { PlainObject } from "./types";
 
@@ -80,22 +81,109 @@ export function parseJsonc(text: string, options?: ParseJsoncOptions): unknown {
   return json;
 }
 
+/** Options for {@link JsoncEditor}. */
+export interface JsoncEditorOptions
+  // eslint-disable-next-line import/namespace
+  extends jsoncParser.ParseOptions {
+  /** Tolerate parse errors instead of throwing {@link JsonParseError}. */
+  allowErrors?: boolean;
+}
+
 export class JsoncEditor {
   options: jsoncParser.ModificationOptions = {};
-  json: any;
 
-  constructor(public text: string) {
-    this.parse();
+  /** Parse errors collected by the most recent parse of the text. */
+  errors: jsoncParser.ParseError[] = [];
+
+  constructor(
+    public text: string,
+    public parseOptions?: JsoncEditorOptions,
+  ) {}
+
+  /** Stringify a JSONC parse error for logging or error messages. */
+  static stringifyParseError(error: jsoncParser.ParseError): string {
+    return `${jsoncParser.printParseErrorCode(error.error)} at offset ${error.offset}`;
   }
 
+  /**
+   * Parse the document and return the JSON value it represents.
+   */
+  parse(): unknown {
+    const root = this.parseTree();
+    return root ? (jsoncParser.getNodeValue(root) as unknown) : undefined;
+  }
+
+  /**
+   * Set the value at the given path, creating missing path segments.
+   *
+   * Missing objects and array items along the path are created, but a path can not be routed
+   * through an existing scalar value — such a modification is rejected with an error like `Can not
+   * add index to parent of type number`. Passing `undefined` as the value removes the property or
+   * array item instead, and is a no-op when the path does not exist.
+   */
   modify(jsonPath: jsoncParser.JSONPath, value: unknown) {
     const edits = jsoncParser.modify(this.text, jsonPath, value, this.options);
     this.text = jsoncParser.applyEdits(this.text, edits);
-    this.parse();
   }
 
-  private parse() {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    this.json = jsoncParser.parse(this.text);
+  /**
+   * Reformat the whole document according to the given formatting options.
+   */
+  format(options: jsoncParser.FormattingOptions) {
+    const edits = jsoncParser.format(this.text, undefined /* range */, options);
+    this.text = jsoncParser.applyEdits(this.text, edits);
+  }
+
+  /** Remove all comments, optionally replacing each non-newline comment character. */
+  strip(replaceCh?: string) {
+    this.text = jsoncParser.stripComments(this.text, replaceCh);
+  }
+
+  /**
+   * Find the JSON DOM node at the given path, `undefined` when the path does not exist.
+   */
+  getNode(jsonPath: jsoncParser.JSONPath): jsoncParser.Node | undefined {
+    const root = this.parseTree();
+    return root ? jsoncParser.findNodeAtLocation(root, jsonPath) : undefined;
+  }
+
+  /**
+   * Evaluate the value at the given path, `undefined` when the path does not exist.
+   */
+  getValueSafe(jsonPath: jsoncParser.JSONPath): unknown {
+    const node = this.getNode(jsonPath);
+    return node ? (jsoncParser.getNodeValue(node) as unknown) : undefined;
+  }
+
+  /**
+   * Evaluate the value at the given path, failing when the path does not exist.
+   */
+  getValue(jsonPath: jsoncParser.JSONPath): unknown {
+    const node = this.getNode(jsonPath);
+    checkNotNull(node, `Path ${JSON.stringify(jsonPath)} does not exist in JSON document`);
+    return jsoncParser.getNodeValue(node) as unknown;
+  }
+
+  /** Tree of the last parsed text, kept to avoid re-parsing unchanged text. */
+  private cache?: { text: string; root: jsoncParser.Node | undefined };
+
+  /**
+   * Parse the document into a JSON DOM, reusing the cached tree while the text is unchanged.
+   */
+  private parseTree() {
+    if (this.cache?.text !== this.text) {
+      this.errors = [];
+      this.cache = {
+        text: this.text,
+        root: jsoncParser.parseTree(this.text, this.errors, this.parseOptions),
+      };
+    }
+    if (this.errors.length > 0 && !this.parseOptions?.allowErrors)
+      throw new JsonParseError(
+        "Errors occured while parsing JSON: " +
+          this.errors.map((error) => JsoncEditor.stringifyParseError(error)).join(", "),
+        this.errors,
+      );
+    return this.cache.root;
   }
 }
