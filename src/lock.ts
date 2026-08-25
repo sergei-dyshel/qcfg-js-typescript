@@ -34,7 +34,7 @@ export class Mutex extends AsyncMutex {
 }
 
 export class LockMap<K> {
-  private map = new DefaultMap<K, Lock>(() => new Lock());
+  private readonly map = new DefaultMap<K, Lock>(() => new Lock());
 
   with<T>(key: K, f: () => Promise<T>) {
     return this.map.get(key).with(f);

@@ -3,7 +3,7 @@ export interface DisposableLike {
 }
 
 export class DisposableContainer implements DisposableLike {
-  private disposables: DisposableLike[] = [];
+  private readonly disposables: DisposableLike[] = [];
 
   protected registerDisposable(...disposables: DisposableLike[]) {
     this.disposables.push(...disposables);
