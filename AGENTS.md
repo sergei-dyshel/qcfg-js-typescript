@@ -60,6 +60,10 @@ Choose one of three styles based on the module's symbols. The goal is that **eve
 
    **Modules with a `*-ns.ts` wrapper always use this style.** The wrapper file (e.g., `subprocess-ns.ts`) exists specifically to be re-exported from `index.ts` as a namespace; never expose such modules via a `package.json` subpath instead.
 
+   **Once a module has a `*-ns.ts` wrapper, every consumer must go through the namespace** — including files inside the same package, which import the wrapper by relative path (`import { Subprocess } from "./subprocess-ns"`) rather than the wrapped module (`import { run } from "./subprocess"`). The point of the wrapper is that a symbol reads the same at every call site, so a direct import of the wrapped module defeats it. Files predating the wrapper still import the raw module directly; they carry a `REFACTOR:` comment and should be converted when you next touch them.
+
+   **A module reachable only as a namespace must not repeat the namespace name in its symbol names.** Every call site already carries the qualifier, so the topic belongs in the namespace and not in the symbol: `Subprocess.RunOptions`, not `Subprocess.SubprocessRunOptions`. Name symbols as if the namespace were an implicit prefix, and drop a redundant prefix from an existing symbol when you rename it. If the short name collides with something the module imports, alias the import (`type RunOptions as BaseRunOptions`) rather than restoring the prefix on the export. This applies only to modules exposed **solely** as a namespace — a module also imported bare needs self-descriptive names, per style 1 above.
+
 1. **Subpath export via `package.json` `exports`** — for larger modules or when callers should opt in explicitly.
 
    ```jsonc
