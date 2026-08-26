@@ -29,6 +29,7 @@ Before adding a new utility function, check if it already exists here. Source mo
 - Use `zod` for runtime validation schemas (re-exported from this package).
 - This package hosts **proxy modules** for environment-agnostic third-party packages (e.g., [`src/zod.ts`](src/zod.ts) wraps `zod` and friends). Leaf packages must import these symbols through the proxy, never directly from the third-party package — see the workspace-wide rule in the root [AGENTS.md](../../AGENTS.md) (`Third-party dependencies — proxy modules`).
 - When writing test files, use the `*.test.ts` suffix and the testing utilities provided by this package — see [testing.md](testing.md) for conventions and assertion helpers.
+- When a change removes the last `await` from an `async` function (e.g. because an awaited callee became synchronous), drop the `async` keyword and any `await` at its call sites too. A now-awaitless `async` function passes `compile` but fails `lint` with `@typescript-eslint/require-await`, which is fatal since `lint` runs `--max-warnings=0`. The reverse also holds: adding an `await` inside a sync function requires marking it `async` and awaiting it at every call site.
 
 ## Adding new code
 
