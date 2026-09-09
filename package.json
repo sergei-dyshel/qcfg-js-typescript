@@ -44,6 +44,7 @@
   "prettier": "@sergei-dyshel/prettier-config",
   "devDependencies": {
     "@sergei-dyshel/eslint-config": "*",
+    "@sergei-dyshel/markdownlint-config": "*",
     "@sergei-dyshel/prettier-config": "*",
     "dpdm": "^3.14.0",
     "tsx": "^4.21.0"

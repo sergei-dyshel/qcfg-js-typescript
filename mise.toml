@@ -3,6 +3,7 @@ MISE_EXPERIMENTAL = 1
 
 [task_config]
 includes = [
+    '../markdownlint-config/mise.tasks.toml',
     './mise.tasks.toml',
     '../eslint-config/mise.tasks.toml',
     '../prettier-config/mise.tasks.toml',

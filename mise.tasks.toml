@@ -61,7 +61,7 @@ run = 'tsc --noEmit'
 
 [check]
 description = 'Run all possible code checks'
-depends = ['lint', 'format-check', 'compile', 'dpdm']
+depends = ['lint', 'lint-md', 'format-check', 'compile', 'dpdm']
 
 # REFACTOR: move to node
 
