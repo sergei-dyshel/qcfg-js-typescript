@@ -9,7 +9,9 @@ export class DeepMergeError extends AssertionError {}
  * Rules for merging:
  *
  * - Arrays are fully overriden.
- * - Objects are merged recursively. Both missing and undefined values are assigned.
+ * - Objects are merged recursively. A defined source value is assigned whether or not the target
+ *   already has the key; an `undefined` source value is skipped, leaving the target's value in
+ *   place.
  */
 export function deepMergeInto<T>(
   target: T,
