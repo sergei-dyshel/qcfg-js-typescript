@@ -90,7 +90,7 @@ When adding a new module, decide which of the three applies and wire it up accor
 Both live in `@sergei-dyshel/typescript/error` and both are assertion-style guards (throw on failed condition, narrow types via `asserts`). Choose by **who the failure message is for**:
 
 - **`assert(condition, message)` / `assertNotNull(value, message)`** — for **programming invariants**: conditions that can only fail due to a bug. Surfaces as an unexpected internal error.
-- **`check(condition, message)` / `checkNotNull(value, message)`** — for **user-facing preconditions**: conditions the user can react to (e.g. nothing selected, or a command invoked in the wrong context). Throws `NonCriticalError`, which the error-handling wrappers surface to the user as a short, non-intrusive notification and log as a warning — not as an error report.
+- **`check(condition, message)` / `checkNotNull(value, message)`** — for **user-facing preconditions**: conditions the user can react to (e.g. nothing selected, or a command invoked in the wrong context). Throws `NonCriticalError`, which the error-handling wrappers surface to the user as a short, non-intrusive notification and log as a warning — not as an error report. Both `checkNotNull` and `assertNotNull` are assertion functions returning `void` — write `const x = maybe; checkNotNull(x, …)` and use `x` afterwards; `const x = checkNotNull(maybe, …)` is `void` and fails with `TS2345`.
 
 ## Code patterns
 

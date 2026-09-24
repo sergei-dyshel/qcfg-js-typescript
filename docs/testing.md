@@ -47,6 +47,10 @@ npx qcfg-build test src/test/<name>.test.ts
 
 This is faster than `mise run test` for iterating on a single test file.
 
+## Test timeouts
+
+`qcfg-build test` passes `--test-timeout` to `node --test`, 60 seconds per test by default, so a test that hangs fails instead of blocking the run. Raise it with `--timeout <seconds>` for a test that legitimately runs longer, or disable it with `--timeout 0`. The timeout cancels the test itself, not child processes it spawned.
+
 ## Filesystem tests
 
 For tests that need a temporary directory, use `testInDir` from the package's `../lib/testing`:
