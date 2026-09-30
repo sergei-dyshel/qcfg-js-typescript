@@ -112,3 +112,4 @@ await assertRejects(
 
 - **Filesystem mtime precision**: When comparing file timestamps (`Date` objects from `stat`), truncate to whole seconds. Filesystem mtime can lose sub-second precision, causing flaky 1ms mismatches. Use fixed past dates (e.g. `new Date(2026, 3, 12, 14, 30, 0)`) instead of `Date.now()`-based values.
 - **Look at existing tests**: Before writing a new test file, read 1–2 existing tests in the same `src/test/` directory to match the local patterns (imports, helpers, structure).
+- **Async-local state across tests**: `node:test` runs each test in its own async context, so `enterWith()` on a module-level `AsyncLocalStorage` inside a test does not leak into later tests. Calling it at a test file's top level does — every test in the file then starts with that store.
