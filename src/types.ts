@@ -166,7 +166,7 @@ export type ConstructorOf<T> = abstract new (...args: any[]) => T;
  * NOTE: This is a better approach than just `T & U` because the later will also merge types of
  * properties with same name, not replace.
  */
-export type Replace<T, U extends { [key in keyof T]: any }> = Omit<T, keyof U> & U;
+export type Replace<T, U extends { [key in keyof T]?: unknown }> = Omit<T, keyof U> & U;
 
 /**
  * Generic type for comparison function used in algorithms and data structures.
