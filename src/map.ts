@@ -130,9 +130,9 @@ export class DefaultMapAdapter<K, V, A = string>
   }
 
   override get(key: K): V {
-    let val = super.get(key);
-    if (val) return val;
-    val = this.factory instanceof Function ? this.factory(key) : this.factory;
+    // the stored value can be falsy, e.g. a memoized function that returned `undefined`
+    if (this.has(key)) return super.get(key) as V;
+    const val = this.factory instanceof Function ? this.factory(key) : this.factory;
     this.set(key, val);
     return val;
   }
@@ -148,9 +148,9 @@ export class DefaultMap<K, V> extends Map<K, V> {
   }
 
   override get(key: K): V {
-    let val = super.get(key);
-    if (val) return val;
-    val = this.factory instanceof Function ? this.factory(key) : this.factory;
+    // the stored value can be falsy, e.g. `false` set explicitly over a `true` default
+    if (this.has(key)) return super.get(key) as V;
+    const val = this.factory instanceof Function ? this.factory(key) : this.factory;
     this.set(key, val);
     return val;
   }
