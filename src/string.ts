@@ -203,6 +203,15 @@ export function searchLast(
   return [match.index, match[0].length, match[0]];
 }
 
+/**
+ * Split text into lines, without the empty line a trailing newline would produce.
+ */
+export function splitLines(text: string) {
+  const lines = text.split("\n");
+  if (lines.at(-1) === "") lines.pop();
+  return lines;
+}
+
 export function dashesToUnderscores(str: string) {
   return str.replaceAll("-", "_");
 }
