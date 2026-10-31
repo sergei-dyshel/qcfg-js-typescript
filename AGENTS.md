@@ -86,6 +86,8 @@ Choose one of three styles based on the module's symbols. The goal is that **eve
 
 When adding a new module, decide which of the three applies and wire it up accordingly. If unsure, prefer style 3 (subpath export) — it's the most explicit and easiest to refactor later.
 
+**A module that `index.ts` re-exports must not call into a third-party package at its top level.** None of the foundation packages declares `sideEffects` in its `package.json`, so esbuild keeps every top-level call of every module a barrel re-exports, and everything those calls reach, in each bundle that imports anything from the barrel. Build such a value lazily, in a function. A `/* @__PURE__ */` annotation does not replace that: esbuild drops it before a tagged template, such as optique's `message` tag.
+
 ## Error handling: `assert` vs `check`
 
 Both live in `@sergei-dyshel/typescript/error` and both are assertion-style guards (throw on failed condition, narrow types via `asserts`). Choose by **who the failure message is for**:
