@@ -25,7 +25,11 @@
     "./iterator": "./src/iterator.ts",
     "./math": "./src/math.ts",
     "./aws": "./src/aws/index.ts",
-    "./algo": "./src/algo.ts"
+    "./algo": "./src/algo.ts",
+    "./ajv": "./src/ajv.ts",
+    "./html": "./src/html.ts",
+    "./markdown": "./src/markdown.ts",
+    "./yaml": "./src/yaml.ts"
   },
   "bin": {},
   "scripts": {

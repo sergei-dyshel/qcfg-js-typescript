@@ -1,12 +1,10 @@
-import * as ajv from "ajv";
 import jsonStableStringify from "json-stable-stringify";
 import * as jsoncParser from "jsonc-parser";
 import { checkNotNull } from "./error";
 import { isPlainObject } from "./object";
 import type { PlainObject } from "./types";
 
-export { Ajv } from "ajv";
-export { ajv, jsoncParser, jsonStableStringify };
+export { jsoncParser, jsonStableStringify };
 
 /**
  * True if the value is serializable to JSON.
