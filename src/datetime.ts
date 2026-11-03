@@ -14,9 +14,8 @@ export function formatDate(
 }
 
 export function epochToDate(epoch: number) {
-  const date = new Date(0);
-  date.setUTCSeconds(epoch);
-  return date;
+  // rounded, since e.g. `1.005 * 1000` is 1004.9999999999999, which `Date` truncates to 1004 ms
+  return new Date(Math.round(epoch * 1000));
 }
 
 export function getPastDate(days: number) {
