@@ -54,6 +54,7 @@
     "tsx": "^4.21.0"
   },
   "dependencies": {
+    "@date-fns/utc": "^2.1.1",
     "@sergei-dyshel/typescript": "*",
     "@types/json-stable-stringify": "^1.0.34",
     "@types/node": "^22.19.11",

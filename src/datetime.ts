@@ -1,18 +1,37 @@
+import { UTCDate } from "@date-fns/utc";
 import { format, type FormatOptions } from "date-fns";
 
-export const DEFAULT_DATE_FORMAT_STR = "yyyy-MM-dd HH:mm";
+export namespace DateFormat {
+  export const WITH_MINUTES = "yyyy-MM-dd HH:mm";
+  export const WITH_SECONDS = WITH_MINUTES + ":ss";
+  export const WITH_MILLIS = WITH_SECONDS + ".SSS";
+}
 
 /**
- * Like {@link format} but with default format string ({@link DEFAULT_DATE_FORMAT_STR})}
+ * Like {@link format} but with default format string showing up to minutes only.
  */
 export function formatDate(
   date: Date | number | string,
   formatStr?: string,
-  options?: FormatOptions,
+  options?: FormatOptions & {
+    /** Whether to format the date in UTC instead of the local time zone. */
+    utc?: boolean;
+  },
 ): string {
-  return format(date, formatStr ?? DEFAULT_DATE_FORMAT_STR, options);
+  const { utc, ...formatOptions } = options ?? {};
+  return format(
+    utc ? new UTCDate(date) : date,
+    formatStr ?? DateFormat.WITH_MINUTES,
+    formatOptions,
+  );
 }
 
+/**
+ * Convert seconds since the Unix epoch, 1970-01-01 00:00 UTC, to a Date, keeping the milliseconds.
+ *
+ * The Date has no time zone of its own: {@link formatDate} prints it in the local time zone, or in
+ * UTC with its `utc` option.
+ */
 export function epochToDate(epoch: number) {
   // rounded, since e.g. `1.005 * 1000` is 1004.9999999999999, which `Date` truncates to 1004 ms
   return new Date(Math.round(epoch * 1000));
