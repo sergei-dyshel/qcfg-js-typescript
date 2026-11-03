@@ -185,3 +185,30 @@ export class JsoncEditor {
     return this.cache.root;
   }
 }
+
+/**
+ * Prettify JSON inside string
+ */
+export function prettifyInlineJSON(str: string): string {
+  const startIndex = str.indexOf("{");
+  const lastIndex = str.lastIndexOf("}");
+
+  if (startIndex === -1 || lastIndex === -1) {
+    return str;
+  }
+
+  let parsedOutput: string;
+
+  try {
+    parsedOutput = JSON.stringify(
+      JSON.parse(str.substring(startIndex, lastIndex + 1)),
+      undefined,
+      2,
+    );
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  } catch (_) {
+    return str;
+  }
+
+  return str.substring(0, startIndex) + "\n" + parsedOutput + str.substring(lastIndex + 1);
+}
