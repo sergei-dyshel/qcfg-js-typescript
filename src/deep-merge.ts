@@ -3,12 +3,22 @@ import { isPlainObject } from "./object";
 
 export class DeepMergeError extends AssertionError {}
 
+/** Options of {@link deepMergeInto} and {@link deepMergeWith}. */
+export interface DeepMergeOptions {
+  /** Only assign defaults, i.e. merge into missing (undefined) target values. */
+  defaultsOnly?: boolean;
+
+  /** Concatenate arrays instead of overriding them. */
+  concatenateArrays?: boolean;
+}
+
 /**
  * Recursively merge source objects into target object.
  *
  * Rules for merging:
  *
- * - Arrays are fully overriden.
+ * - Arrays are overridden, or concatenated with {@link DeepMergeOptions.concatenateArrays}. An array
+ *   taken from a source is copied, so concatenating into the target later leaves the source as is.
  * - Objects are merged recursively. A defined source value is assigned whether or not the target
  *   already has the key; an `undefined` source value is skipped, leaving the target's value in
  *   place.
@@ -16,10 +26,7 @@ export class DeepMergeError extends AssertionError {}
 export function deepMergeInto<T>(
   target: T,
   sources: (T | undefined)[],
-  options?: {
-    /** Only assign defaults, i.e. merge into missing (undefined) target values */
-    defaultsOnly?: boolean;
-  },
+  options?: DeepMergeOptions,
 ) {
   DeepMergeError.assert(isPlainObject(target), "Merge target must be a plain object", target);
   for (const source of sources) {
@@ -30,7 +37,7 @@ export function deepMergeInto<T>(
       const sourceVal = source[key];
       let targetVal = target[key];
       if (sourceVal === undefined) continue;
-      if (Array.isArray(targetVal) && Array.isArray(sourceVal)) {
+      if (options?.concatenateArrays && Array.isArray(targetVal) && Array.isArray(sourceVal)) {
         (targetVal as unknown[]).push(...(sourceVal as unknown[]));
       } else if (isPlainObject(sourceVal)) {
         if (targetVal === undefined) {
@@ -43,8 +50,10 @@ export function deepMergeInto<T>(
         // source value is not a plain object, so just assign
         if (isPlainObject(targetVal))
           throw new DeepMergeError("Can not merge non-plain object into plain object", sourceVal);
+        // copy arrays, or concatenating into the target later would modify the source
+        const value = Array.isArray(sourceVal) ? [...(sourceVal as unknown[])] : sourceVal;
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        if (targetVal === undefined || !options?.defaultsOnly) (target as any)[key] = sourceVal;
+        if (targetVal === undefined || !options?.defaultsOnly) (target as any)[key] = value;
       }
     }
   }
@@ -56,14 +65,19 @@ export function deepMergeInto<T>(
  * See {@link deepMergeInto}.
  */
 export function deepMerge<T>(...sources: (T | undefined)[]): T {
-  const target = {} as T;
-  deepMergeInto(target, sources);
-  return target;
+  return deepMergeWith({}, ...sources);
 }
 
 /** Like {@link deepMerge } but only merge missing values */
 export function deepMergeDefaults<T>(...sources: (T | undefined)[]): T {
+  return deepMergeWith({ defaultsOnly: true }, ...sources);
+}
+
+/**
+ * Like {@link deepMerge} but with the given options, see {@link deepMergeInto}.
+ */
+export function deepMergeWith<T>(options: DeepMergeOptions, ...sources: (T | undefined)[]): T {
   const target = {} as T;
-  deepMergeInto(target, sources, { defaultsOnly: true });
+  deepMergeInto(target, sources, options);
   return target;
 }

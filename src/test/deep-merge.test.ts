@@ -1,4 +1,4 @@
-import { DeepMergeError, deepMerge, deepMergeDefaults } from "../deep-merge";
+import { DeepMergeError, deepMerge, deepMergeDefaults, deepMergeWith } from "../deep-merge";
 import { assertDeepEqual, assertThrows } from "../error";
 import { suite, test } from "../testing";
 
@@ -22,13 +22,20 @@ void suite("deep-merge", () => {
     assertDeepEqual(deepMerge({ a: 1 }, { a: undefined }), { a: 1 });
   });
 
-  void test("merge arrays", () => {
-    assertDeepEqual(deepMerge({ a: [1, 2] }, { a: [3, 4] }), { a: [1, 2, 3, 4] });
+  void test("override arrays", () => {
+    assertDeepEqual(deepMerge({ a: [1, 2] }, { a: [3, 4] }), { a: [3, 4] });
+  });
+
+  void test("concatenate arrays", () => {
+    assertDeepEqual(deepMergeWith({ concatenateArrays: true }, { a: [1, 2] }, { a: [3, 4] }), {
+      a: [1, 2, 3, 4],
+    });
   });
 
   void test("deep nested", () => {
     assertDeepEqual(
-      deepMerge(
+      deepMergeWith(
+        { concatenateArrays: true },
         { outer: { a: [1, 2], date: someDate } },
         { outer: { a: [3, 4], date: anotherDate } },
       ),
@@ -42,6 +49,13 @@ void suite("deep-merge", () => {
     const merged = deepMerge(a1, a2);
     assertDeepEqual(merged, { a: { b: 2 } });
     assertDeepEqual(a1, { a: { b: 1 } });
+  });
+
+  void test("no modifying source arrays", () => {
+    const defaults = { a: [1] };
+    deepMergeWith({ concatenateArrays: true }, defaults, { a: [2] });
+    deepMergeWith({ concatenateArrays: true }, defaults, { a: [3] });
+    assertDeepEqual(defaults, { a: [1] });
   });
 
   void test("assign defaults", () => {
