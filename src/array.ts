@@ -78,9 +78,14 @@ export function arrayGroup<T>(array: readonly T[], func: (x: T, y: T) => boolean
   }, []);
 }
 
-/** Default comparison function for primitive types, for use with {@link Array.sort} */
+/**
+ * Compare two primitives, strings by UTF-16 code unit like {@link Array.sort} does by default.
+ */
 export function defaultCompare<T>(a: T, b: T): number {
-  if (typeof a === "string") return a.localeCompare(b as string);
+  if (typeof a === "string") {
+    if (a === b) return 0;
+    return a < (b as string) ? -1 : 1;
+  }
   if (a instanceof Date) return a.getTime() - (b as Date).getTime();
   if (typeof a === "number") return a - (b as number);
   fail(`Invalid type of compare operands: ${typeof a} and ${typeof b}`);
@@ -116,6 +121,7 @@ export function lexicographicCompare<T>(...keys: Array<(_: T) => unknown>) {
     return 0;
   };
 }
+
 export function numberCompare<T>(x: T, y: T): number {
   const xNum = x as unknown as number;
   const yNum = y as unknown as number;
