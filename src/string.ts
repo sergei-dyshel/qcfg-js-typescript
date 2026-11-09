@@ -206,10 +206,23 @@ export function searchLast(
 /**
  * Split text into lines, without the empty line a trailing newline would produce.
  */
-export function splitLines(text: string) {
+export function splitLines(
+  text: string,
+  options?: {
+    /** Skip lines that hold only whitespace. */
+    skipBlank?: boolean;
+
+    /** Skip lines that start with this prefix. */
+    commentPrefix?: string;
+  },
+) {
   const lines = text.split("\n");
   if (lines.at(-1) === "") lines.pop();
-  return lines;
+  return lines.filter(
+    (line) =>
+      !(options?.skipBlank && line.trim() === "") &&
+      !(options?.commentPrefix && line.startsWith(options.commentPrefix)),
+  );
 }
 
 export function dashesToUnderscores(str: string) {
