@@ -2,7 +2,9 @@ import { UTCDate } from "@date-fns/utc";
 import { format, type FormatOptions } from "date-fns";
 
 export namespace DateFormat {
-  export const WITH_MINUTES = "yyyy-MM-dd HH:mm";
+  // REFACTOR: rename to DATE_ONLY
+  export const DATE = "yyyy-MM-dd";
+  export const WITH_MINUTES = DATE + " HH:mm";
   export const WITH_SECONDS = WITH_MINUTES + ":ss";
   export const WITH_MILLIS = WITH_SECONDS + ".SSS";
 }
