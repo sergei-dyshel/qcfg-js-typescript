@@ -209,6 +209,9 @@ export function searchLast(
 export function splitLines(
   text: string,
   options?: {
+    /** Remove the whitespace at both ends of every line. */
+    trim?: boolean;
+
     /** Skip lines that hold only whitespace. */
     skipBlank?: boolean;
 
@@ -218,7 +221,7 @@ export function splitLines(
 ) {
   const lines = text.split("\n");
   if (lines.at(-1) === "") lines.pop();
-  return lines.filter(
+  return (options?.trim ? lines.map((line) => line.trim()) : lines).filter(
     (line) =>
       !(options?.skipBlank && line.trim() === "") &&
       !(options?.commentPrefix && line.startsWith(options.commentPrefix)),
