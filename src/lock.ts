@@ -1,9 +1,7 @@
-import { Mutex as AsyncMutex, type MutexInterface } from "async-mutex";
+import { Mutex as AsyncMutex, Semaphore as AsyncSemaphore, type MutexInterface } from "async-mutex";
 import type { LockFn, LockFnHandle } from "./lock-fn";
 import { DefaultMap } from "./map";
 import type { Awaitable } from "./types";
-
-export { Semaphore } from "async-mutex";
 
 export class Lock extends AsyncMutex {
   async with<T>(f: () => Awaitable<T>) {
@@ -28,6 +26,18 @@ export class Mutex extends AsyncMutex {
   get lockFn() {
     return async () => {
       const releaser = await this.acquire();
+      return new MutexHandle(releaser);
+    };
+  }
+}
+
+export class Semaphore extends AsyncSemaphore {
+  /**
+   * Make a lock function taking `weight` units of the semaphore until its handle is disposed.
+   */
+  lockFn(weight?: number): LockFn {
+    return async () => {
+      const [, releaser] = await this.acquire(weight);
       return new MutexHandle(releaser);
     };
   }
