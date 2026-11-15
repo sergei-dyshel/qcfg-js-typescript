@@ -69,7 +69,10 @@ export interface EventsQuery {
 
 export function parse(url: string): Parsed {
   const uri = URI.parse(url);
-  const [region, domain] = split(uri.authority, ".", 1 /* maxSplit */);
+  const [region, domain] = split(uri.authority, ".", 1 /* maxSplit */) as [
+    string,
+    string | undefined,
+  ];
   assert(domain === AWS_CONSOLE, "Not a AWS console URL", url);
   assert(uri.path === PATH, "Not a cloudwatch URL path", url);
   assert(uri.fragment.startsWith(FRAGMENT_PREFIX), "Invalid cloudwatch URL fragmen", url);

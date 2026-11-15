@@ -164,6 +164,7 @@ export function split(str: string, separator: string | RegExp, maxSplit?: number
   if (maxSplit === undefined) return str.split(separator);
   if (typeof separator === "string") {
     const parts = str.split(separator);
+    if (parts.length <= maxSplit + 1) return parts;
     return parts.slice(0, maxSplit).concat([parts.slice(maxSplit).join(separator)]);
   }
   // separator regexp
