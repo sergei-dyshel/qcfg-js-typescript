@@ -57,7 +57,7 @@
     "@date-fns/utc": "^2.1.1",
     "@sergei-dyshel/typescript": "*",
     "@types/json-stable-stringify": "^1.0.34",
-    "@types/node": "^22.19.11",
+    "@types/node": "^24.19.2",
     "ajv": "^8.17.1",
     "async-mutex": "^0.4.0",
     "case-anything": "^2.1.13",
