@@ -1,4 +1,4 @@
-import { deepEqual } from "node:assert";
+import { deepStrictEqual } from "node:assert";
 import type { AnyFunction, AwaitedUnion, ConstructorOf } from "./types";
 
 export { rejects as assertRejects, throws as assertThrows } from "node:assert/strict";
@@ -133,10 +133,10 @@ export function assert(
 }
 
 /**
- * Type-safe variant of {@link deepEqual} for use in testing.
+ * Type-safe variant of {@link deepStrictEqual} for use in testing.
  */
 export function assertDeepEqual<T>(actual: T, expected: T) {
-  deepEqual(actual, expected);
+  deepStrictEqual(actual, expected);
 }
 
 /**

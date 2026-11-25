@@ -20,7 +20,7 @@ Always prefix `suite(...)` and `test(...)` calls with `void` to suppress floatin
 
 Import from `@sergei-dyshel/typescript/error`:
 
-- `assertDeepEqual(actual, expected)` — type-safe deep equality (both args must be same type)
+- `assertDeepEqual(actual, expected)` — type-safe strict deep equality (both args must be same type)
 - `assertRejects(asyncFn, ErrorClass?)` — verify async function rejects, optionally with specific error class
 - `assertThrows(fn, ErrorClass?)` — same for sync functions
 - `assert(condition, message, ...data)` — boolean assertion
