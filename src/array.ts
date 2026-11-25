@@ -175,6 +175,8 @@ export function filterInstanceOf<T extends object, C extends ConstructorOf<T>>(
   return arr.filter((x) => x instanceof ctor) as InstanceType<C>[];
 }
 
+// REFACTOR: migrate the remaining `Promise.all(arr.map(...))` call sites outside vscode-qcfg to
+// this function, and the ones in vscode-qcfg to its own `mapAsyncParallel`
 export function mapAsync<T, P>(arr: readonly T[], f: (_: T, index: number) => Promise<P>) {
   return Promise.all(arr.map(f));
 }
