@@ -1,5 +1,6 @@
-import { binarySearch, binarySearchPred } from "../algo";
-import { assertDeepEqual } from "../error";
+import { binarySearch, binarySearchPred, topologicalSort } from "../algo";
+import { lessCompare } from "../array";
+import { assertDeepEqual, assertThrows, LoggableError } from "../error";
 import { suite, test } from "../testing";
 
 void suite("binary search", () => {
@@ -89,3 +90,39 @@ void suite("binary search", () => {
     });
   });
 });
+
+void suite("topological sort", () => {
+  void test("empty", () => {
+    assertDeepEqual([], topologicalSort([], dependencyCompare({})));
+  });
+
+  void test("chain ordered through nodes that compare equal", () => {
+    // only direct dependencies, so "c" and "a" compare equal and are ordered through "b"
+    const compare = dependencyCompare({ a: [], b: ["a"], c: ["b"] });
+    assertDeepEqual(["a", "b", "c"], topologicalSort(["c", "a", "b"], compare));
+  });
+
+  void test("diamond", () => {
+    const compare = dependencyCompare({ a: [], b: ["a"], c: ["a"], d: ["a", "b", "c"] });
+    assertDeepEqual(["a", "c", "b", "d"], topologicalSort(["d", "c", "b", "a"], compare));
+  });
+
+  void test("unordered nodes keep their order", () => {
+    assertDeepEqual(
+      ["z", "y", "x"],
+      topologicalSort(["z", "y", "x"], () => 0),
+    );
+  });
+
+  void test("cycle", () => {
+    const compare = dependencyCompare({ p: ["r"], q: ["p"], r: ["q"] });
+    assertThrows(() => topologicalSort(["p", "q", "r"], compare), LoggableError);
+  });
+});
+
+/**
+ * Compare function of {@link topologicalSort} that puts each node after its listed dependencies.
+ */
+function dependencyCompare(dependencies: Record<string, string[]>) {
+  return lessCompare((a: string, b: string) => dependencies[b].includes(a));
+}
