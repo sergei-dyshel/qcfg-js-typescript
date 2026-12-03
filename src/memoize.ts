@@ -61,3 +61,22 @@ export function memoizeWithExc<E, V>(exc: new () => E, func: (...args: any[]) =>
     return val;
   };
 }
+
+/**
+ * Memoize values returned by function by its first argument, an object held weakly.
+ *
+ * NOTE: the other arguments are not part of the key, so the value must depend on them only through
+ * the first one.
+ */
+export function memoizeWeak<K extends object, A extends unknown[], V>(
+  func: (key: K, ...args: A) => V,
+): (key: K, ...args: A) => V {
+  const cache = new WeakMap<K, V>();
+  return (key, ...args) => {
+    // the stored value can be `undefined`
+    if (cache.has(key)) return cache.get(key) as V;
+    const value = func(key, ...args);
+    cache.set(key, value);
+    return value;
+  };
+}
