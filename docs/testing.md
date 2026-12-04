@@ -108,6 +108,8 @@ await assertRejects(
 );
 ```
 
+**A `@ts-expect-error` directive accepts any error on the line after it, not only the one the test means.** A misspelled key on that line reports an unknown-property error, such as `TS2353`, which satisfies a directive written for `TS2322`, so the test passes without checking the constraint. Remove each directive for one `compile` run, check that its line reports the intended error code, then re-add the directive's exact line.
+
 ## Gotchas
 
 - **Filesystem mtime precision**: When comparing file timestamps (`Date` objects from `stat`), truncate to whole seconds. Filesystem mtime can lose sub-second precision, causing flaky 1ms mismatches. Use fixed past dates (e.g. `new Date(2026, 3, 12, 14, 30, 0)`) instead of `Date.now()`-based values.
