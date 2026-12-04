@@ -1,9 +1,36 @@
-import { DeepMergeError, deepMerge, deepMergeDefaults, deepMergeWith } from "../deep-merge";
+import {
+  DeepMergeError,
+  deepMerge,
+  deepMergeDefaults,
+  deepMergeInto,
+  deepMergeWith,
+} from "../deep-merge";
 import { assertDeepEqual, assertThrows } from "../error";
 import { suite, test } from "../testing";
 
+interface A {
+  num: number;
+  arr: number[];
+  b: B;
+}
+
+interface B {
+  arr: number[];
+  c?: C;
+}
+
+interface C {
+  num: number;
+  arr: number[];
+}
+
 const someDate = new Date();
 const anotherDate = new Date();
+
+/** Create an object of type {@link A} with every number set to `n`. */
+function makeA(n: number): A {
+  return { num: n, arr: [n], b: { arr: [n], c: { num: n, arr: [n] } } };
+}
 
 void suite("deep-merge", () => {
   void test("override primitive property", () => {
@@ -64,5 +91,53 @@ void suite("deep-merge", () => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const merged = deepMergeDefaults(target, source);
     assertDeepEqual(merged, { a: { b: 1 }, c: { b: 3 }, d: { b: 1 } });
+  });
+
+  void test("override global option per property", () => {
+    const target = makeA(1);
+    deepMergeInto<A>(target, [makeA(2)], {
+      concatenateArrays: true,
+      properties: { b: { properties: { arr: { concatenateArrays: false } } } },
+    });
+    assertDeepEqual(target, { num: 2, arr: [1, 2], b: { arr: [2], c: { num: 2, arr: [1, 2] } } });
+  });
+
+  void test("apply per-property option to nested objects", () => {
+    assertDeepEqual(
+      deepMergeWith({ properties: { b: { defaultsOnly: true } } }, makeA(1), makeA(2)),
+      { num: 2, arr: [2], b: { arr: [1], c: { num: 1, arr: [1] } } },
+    );
+  });
+
+  void test("override enclosing per-property option", () => {
+    assertDeepEqual(
+      deepMergeWith(
+        { properties: { b: { defaultsOnly: true, properties: { c: { defaultsOnly: false } } } } },
+        makeA(1),
+        makeA(2),
+      ),
+      { num: 2, arr: [2], b: { arr: [1], c: { num: 2, arr: [2] } } },
+    );
+  });
+
+  void test("type-check per-property options", () => {
+    deepMergeWith(
+      {
+        properties: {
+          // @ts-expect-error A has no such property
+          missing: {},
+        },
+      },
+      makeA(1),
+    );
+    deepMergeWith(
+      {
+        properties: {
+          // @ts-expect-error arrays have no per-property options
+          arr: { properties: {} },
+        },
+      },
+      makeA(1),
+    );
   });
 });
